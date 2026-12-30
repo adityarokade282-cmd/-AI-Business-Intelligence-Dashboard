@@ -1,0 +1,224 @@
+{
+  "name": "AI Business Intelligence Dashboard",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "28053593-3312-4a05-ae85-91ae6b643861",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sample business data. Replace this array with rows from Google Sheets or your CRM.\nconst sales = [\n  { orderId: 'ORD-001', date: '2026-12-01', product: 'Website Development', category: 'Services', amount: 12000, status: 'Completed' },\n  { orderId: 'ORD-002', date: '2026-12-03', product: 'AI Automation', category: 'Services', amount: 18000, status: 'Completed' },\n  { orderId: 'ORD-003', date: '2026-12-05', product: 'Website Development', category: 'Services', amount: 10000, status: 'Completed' },\n  { orderId: 'ORD-004', date: '2026-12-08', product: 'SEO Package', category: 'Marketing', amount: 7000, status: 'Pending' },\n  { orderId: 'ORD-005', date: '2026-12-12', product: 'AI Automation', category: 'Services', amount: 22000, status: 'Completed' },\n  { orderId: 'ORD-006', date: '2026-12-16', product: 'SEO Package', category: 'Marketing', amount: 6000, status: 'Completed' },\n  { orderId: 'ORD-007', date: '2026-12-20', product: 'Website Development', category: 'Services', amount: 15000, status: 'Cancelled' },\n  { orderId: 'ORD-008', date: '2026-12-22', product: 'AI Automation', category: 'Services', amount: 14000, status: 'Completed' }\n];\n\nconst completed = sales.filter(s => s.status === 'Completed');\nconst revenue = completed.reduce((sum, s) => sum + Number(s.amount || 0), 0);\nconst totalOrders = sales.length;\nconst completedOrders = completed.length;\nconst pendingOrders = sales.filter(s => s.status === 'Pending').length;\nconst cancelledOrders = sales.filter(s => s.status === 'Cancelled').length;\nconst averageOrderValue = completedOrders ? revenue / completedOrders : 0;\n\nconst productMap = {};\nfor (const sale of completed) {\n  productMap[sale.product] = (productMap[sale.product] || 0) + Number(sale.amount || 0);\n}\nconst productPerformance = Object.entries(productMap)\n  .map(([product, totalRevenue]) => ({ product, totalRevenue }))\n  .sort((a, b) => b.totalRevenue - a.totalRevenue);\n\nconst categoryMap = {};\nfor (const sale of completed) {\n  categoryMap[sale.category] = (categoryMap[sale.category] || 0) + Number(sale.amount || 0);\n}\nconst categoryPerformance = Object.entries(categoryMap)\n  .map(([category, totalRevenue]) => ({ category, totalRevenue }));\n\nconst dailyMap = {};\nfor (const sale of completed) {\n  dailyMap[sale.date] = (dailyMap[sale.date] || 0) + Number(sale.amount || 0);\n}\nconst dailyRevenue = Object.entries(dailyMap)\n  .sort(([a], [b]) => a.localeCompare(b))\n  .map(([date, totalRevenue]) => ({ date, totalRevenue }));\n\nreturn [{ json: {\n  dashboardTitle: 'AI Business Intelligence Dashboard',\n  generatedAt: new Date().toISOString(),\n  currency: 'INR',\n  kpis: {\n    totalRevenue: revenue,\n    totalOrders,\n    completedOrders,\n    pendingOrders,\n    cancelledOrders,\n    averageOrderValue: Number(averageOrderValue.toFixed(2)),\n    completionRatePercent: totalOrders ? Number((completedOrders / totalOrders * 100).toFixed(2)) : 0\n  },\n  productPerformance,\n  categoryPerformance,\n  dailyRevenue,\n  salesData: sales\n} }];"
+      },
+      "id": "fbd879c9-82a5-4c28-9412-7b235998eaa2",
+      "name": "Generate BI Metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o",
+          "mode": "list",
+          "cachedResultName": "aditya rokade ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 730695428,
+          "mode": "list",
+          "cachedResultName": "Sheet7",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aChMU5qOSTDFMRumt0OxsZElCNyiFVggK-RzRuAyl-o/edit#gid=730695428"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "dashboardTitle",
+              "displayName": "dashboardTitle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "generatedAt",
+              "displayName": "generatedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "kpis",
+              "displayName": "kpis",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "productPerformance",
+              "displayName": "productPerformance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "categoryPerformance",
+              "displayName": "categoryPerformance",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "dailyRevenue",
+              "displayName": "dailyRevenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "salesData",
+              "displayName": "salesData",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        0
+      ],
+      "id": "86a0e93a-a14b-4fbb-92ad-6013c64c4487",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "h3VMSJPDkBltzff2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "adityarokade2004@gmail.com",
+        "subject": "AI Business Intelligence Dashboard - Daily Report",
+        "message": "Hello,  Your AI Business Intelligence Dashboard report is ready.  The report includes: - Total Revenue - Total Orders - Completed Orders - Pending Orders - Product Performance - Category Performance - Daily Revenue  Please check the Google Sheets dashboard for complete details.  Regards, AI Automation System",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        704,
+        0
+      ],
+      "id": "2c667abe-f4d5-439a-89fd-8371d34b063e",
+      "name": "Send a message",
+      "webhookId": "ee97762b-1220-4e5c-b553-5b3c596bf834",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WEO7xnBf5SZ6NsP2",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Generate BI Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate BI Metrics": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b7ab028e-2762-4911-b167-10dc13941b96",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4894509123381504cfa6bb2028bcdde77c64aab6beb19aca5728ca6e916582c9"
+  },
+  "nodeGroups": [],
+  "id": "7nNWAGtc1hMtkdC0",
+  "tags": []
+}
